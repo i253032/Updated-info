@@ -1,0 +1,1215 @@
+{
+    "acts": [
+        {
+            "actId": 1,
+            "title": "ACT 1",
+            "selectImage": "",
+            "levels": [
+                {
+                    "levelId": 1,
+                    "levelCode": "1.1",
+                    "title": "Map the City",
+                    "algorithm": "Graph Representation",
+                    "description": "Inspect the supplied city graph and compare its adjacency list, adjacency matrix and edge list.",
+                    "objective": "Answer the degree, neighbour and graph-representation questions.",
+                    "briefingImage": "",
+                    "graph": {
+                        "vertexCount": 6,
+                        "edgeCount": 8,
+                        "directed": false,
+                        "vertices": [
+                            {
+                                "id": 1,
+                                "label": "Vault",
+                                "x": 0.15,
+                                "y": 0.5
+                            },
+                            {
+                                "id": 2,
+                                "label": "Market",
+                                "x": 0.38,
+                                "y": 0.22
+                            },
+                            {
+                                "id": 3,
+                                "label": "Plaza",
+                                "x": 0.62,
+                                "y": 0.22
+                            },
+                            {
+                                "id": 4,
+                                "label": "Museum",
+                                "x": 0.85,
+                                "y": 0.5
+                            },
+                            {
+                                "id": 5,
+                                "label": "Station",
+                                "x": 0.62,
+                                "y": 0.78
+                            },
+                            {
+                                "id": 6,
+                                "label": "Airfield",
+                                "x": 0.38,
+                                "y": 0.78
+                            }
+                        ],
+                        "edges": [
+                            {
+                                "id": 1,
+                                "from": 1,
+                                "to": 2,
+                                "weight": 4,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 2,
+                                "from": 2,
+                                "to": 3,
+                                "weight": 3,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 3,
+                                "from": 3,
+                                "to": 4,
+                                "weight": 5,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 4,
+                                "from": 4,
+                                "to": 5,
+                                "weight": 2,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 5,
+                                "from": 5,
+                                "to": 6,
+                                "weight": 6,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 6,
+                                "from": 6,
+                                "to": 1,
+                                "weight": 4,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 7,
+                                "from": 2,
+                                "to": 6,
+                                "weight": 2,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 8,
+                                "from": 3,
+                                "to": 5,
+                                "weight": 3,
+                                "capacity": 0,
+                                "directed": false
+                            }
+                        ]
+                    }
+                },
+                {
+                    "levelId": 2,
+                    "levelCode": "1.2",
+                    "title": "Scout the Districts",
+                    "algorithm": "BFS and DFS",
+                    "description": "Explore the district network using breadth-first and depth-first traversal.",
+                    "objective": "Choose valid traversal steps, identify connected components and detect an undirected cycle.",
+                    "briefingImage": "",
+                    "graph": {
+                        "vertexCount": 7,
+                        "edgeCount": 6,
+                        "directed": false,
+                        "vertices": [
+                            {
+                                "id": 1,
+                                "label": "Gate",
+                                "x": 0.15,
+                                "y": 0.25
+                            },
+                            {
+                                "id": 2,
+                                "label": "North",
+                                "x": 0.38,
+                                "y": 0.12
+                            },
+                            {
+                                "id": 3,
+                                "label": "East",
+                                "x": 0.62,
+                                "y": 0.25
+                            },
+                            {
+                                "id": 4,
+                                "label": "Depot",
+                                "x": 0.38,
+                                "y": 0.5
+                            },
+                            {
+                                "id": 5,
+                                "label": "West",
+                                "x": 0.15,
+                                "y": 0.72
+                            },
+                            {
+                                "id": 6,
+                                "label": "Harbor",
+                                "x": 0.72,
+                                "y": 0.72
+                            },
+                            {
+                                "id": 7,
+                                "label": "Tower",
+                                "x": 0.9,
+                                "y": 0.72
+                            }
+                        ],
+                        "edges": [
+                            {
+                                "id": 1,
+                                "from": 1,
+                                "to": 2,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 2,
+                                "from": 2,
+                                "to": 3,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 3,
+                                "from": 3,
+                                "to": 1,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 4,
+                                "from": 2,
+                                "to": 4,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 5,
+                                "from": 4,
+                                "to": 5,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 6,
+                                "from": 6,
+                                "to": 7,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": false
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "actId": 2,
+            "title": "ACT 2",
+            "selectImage": "",
+            "levels": [
+                {
+                    "levelId": 1,
+                    "levelCode": "2.1",
+                    "title": "Fastest Escape",
+                    "algorithm": "Dijkstra",
+                    "description": "Find the minimum-cost route from the Vault District to the Airfield using non-negative edge weights.",
+                    "objective": "Select the unsettled vertex with the smallest tentative distance, relax edges and reconstruct a shortest path.",
+                    "briefingImage": "",
+                    "graph": {
+                        "vertexCount": 6,
+                        "edgeCount": 9,
+                        "directed": false,
+                        "vertices": [
+                            {
+                                "id": 1,
+                                "label": "Vault",
+                                "x": 0.12,
+                                "y": 0.5
+                            },
+                            {
+                                "id": 2,
+                                "label": "OldTown",
+                                "x": 0.35,
+                                "y": 0.18
+                            },
+                            {
+                                "id": 3,
+                                "label": "Crossroad",
+                                "x": 0.58,
+                                "y": 0.18
+                            },
+                            {
+                                "id": 4,
+                                "label": "Bridge",
+                                "x": 0.85,
+                                "y": 0.5
+                            },
+                            {
+                                "id": 5,
+                                "label": "Runway",
+                                "x": 0.58,
+                                "y": 0.82
+                            },
+                            {
+                                "id": 6,
+                                "label": "Airfield",
+                                "x": 0.88,
+                                "y": 0.82
+                            }
+                        ],
+                        "edges": [
+                            {
+                                "id": 1,
+                                "from": 1,
+                                "to": 2,
+                                "weight": 4,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 2,
+                                "from": 1,
+                                "to": 3,
+                                "weight": 2,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 3,
+                                "from": 2,
+                                "to": 3,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 4,
+                                "from": 2,
+                                "to": 4,
+                                "weight": 5,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 5,
+                                "from": 3,
+                                "to": 4,
+                                "weight": 8,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 6,
+                                "from": 3,
+                                "to": 5,
+                                "weight": 10,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 7,
+                                "from": 4,
+                                "to": 5,
+                                "weight": 2,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 8,
+                                "from": 4,
+                                "to": 6,
+                                "weight": 6,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 9,
+                                "from": 5,
+                                "to": 6,
+                                "weight": 3,
+                                "capacity": 0,
+                                "directed": false
+                            }
+                        ]
+                    }
+                },
+                {
+                    "levelId": 2,
+                    "levelCode": "2.2",
+                    "title": "Toll Trap",
+                    "algorithm": "Bellman-Ford",
+                    "description": "Navigate a network containing negative travel costs without confusing algorithm weights with gameplay heat.",
+                    "objective": "Perform relaxation passes and detect a source-reachable negative cycle.",
+                    "briefingImage": "",
+                    "graph": {
+                        "vertexCount": 5,
+                        "edgeCount": 6,
+                        "directed": true,
+                        "vertices": [
+                            {
+                                "id": 1,
+                                "label": "Vault",
+                                "x": 0.12,
+                                "y": 0.5
+                            },
+                            {
+                                "id": 2,
+                                "label": "Market",
+                                "x": 0.36,
+                                "y": 0.2
+                            },
+                            {
+                                "id": 3,
+                                "label": "Tunnel",
+                                "x": 0.62,
+                                "y": 0.2
+                            },
+                            {
+                                "id": 4,
+                                "label": "Control",
+                                "x": 0.85,
+                                "y": 0.5
+                            },
+                            {
+                                "id": 5,
+                                "label": "Airfield",
+                                "x": 0.62,
+                                "y": 0.8
+                            }
+                        ],
+                        "edges": [
+                            {
+                                "id": 1,
+                                "from": 1,
+                                "to": 2,
+                                "weight": 4,
+                                "capacity": 0,
+                                "directed": true
+                            },
+                            {
+                                "id": 2,
+                                "from": 2,
+                                "to": 3,
+                                "weight": -3,
+                                "capacity": 0,
+                                "directed": true
+                            },
+                            {
+                                "id": 3,
+                                "from": 3,
+                                "to": 2,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": true
+                            },
+                            {
+                                "id": 4,
+                                "from": 3,
+                                "to": 4,
+                                "weight": 5,
+                                "capacity": 0,
+                                "directed": true
+                            },
+                            {
+                                "id": 5,
+                                "from": 1,
+                                "to": 5,
+                                "weight": 8,
+                                "capacity": 0,
+                                "directed": true
+                            },
+                            {
+                                "id": 6,
+                                "from": 5,
+                                "to": 4,
+                                "weight": 2,
+                                "capacity": 0,
+                                "directed": true
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "actId": 3,
+            "title": "ACT 3",
+            "selectImage": "",
+            "levels": [
+                {
+                    "levelId": 1,
+                    "levelCode": "3.1",
+                    "title": "Build the Tunnel",
+                    "algorithm": "Kruskal and Union-Find",
+                    "description": "Connect all districts with the minimum total tunnel cost.",
+                    "objective": "Process edges in nondecreasing weight order and reject edges that create a cycle.",
+                    "briefingImage": "",
+                    "graph": {
+                        "vertexCount": 6,
+                        "edgeCount": 9,
+                        "directed": false,
+                        "vertices": [
+                            {
+                                "id": 1,
+                                "label": "Vault",
+                                "x": 0.12,
+                                "y": 0.5
+                            },
+                            {
+                                "id": 2,
+                                "label": "North",
+                                "x": 0.35,
+                                "y": 0.16
+                            },
+                            {
+                                "id": 3,
+                                "label": "East",
+                                "x": 0.68,
+                                "y": 0.16
+                            },
+                            {
+                                "id": 4,
+                                "label": "South",
+                                "x": 0.88,
+                                "y": 0.5
+                            },
+                            {
+                                "id": 5,
+                                "label": "West",
+                                "x": 0.68,
+                                "y": 0.84
+                            },
+                            {
+                                "id": 6,
+                                "label": "Depot",
+                                "x": 0.35,
+                                "y": 0.84
+                            }
+                        ],
+                        "edges": [
+                            {
+                                "id": 1,
+                                "from": 1,
+                                "to": 2,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 2,
+                                "from": 1,
+                                "to": 6,
+                                "weight": 3,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 3,
+                                "from": 2,
+                                "to": 3,
+                                "weight": 2,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 4,
+                                "from": 2,
+                                "to": 6,
+                                "weight": 4,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 5,
+                                "from": 3,
+                                "to": 4,
+                                "weight": 5,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 6,
+                                "from": 3,
+                                "to": 5,
+                                "weight": 6,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 7,
+                                "from": 4,
+                                "to": 5,
+                                "weight": 7,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 8,
+                                "from": 5,
+                                "to": 6,
+                                "weight": 8,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 9,
+                                "from": 2,
+                                "to": 5,
+                                "weight": 9,
+                                "capacity": 0,
+                                "directed": false
+                            }
+                        ]
+                    }
+                },
+                {
+                    "levelId": 2,
+                    "levelCode": "3.2",
+                    "title": "Power the District",
+                    "algorithm": "Prim",
+                    "description": "Expand a minimum spanning tree from the selected starting district.",
+                    "objective": "Choose the cheapest edge crossing from the built tree to an unvisited vertex.",
+                    "briefingImage": "",
+                    "graph": {
+                        "vertexCount": 6,
+                        "edgeCount": 8,
+                        "directed": false,
+                        "vertices": [
+                            {
+                                "id": 1,
+                                "label": "Power",
+                                "x": 0.15,
+                                "y": 0.5
+                            },
+                            {
+                                "id": 2,
+                                "label": "North",
+                                "x": 0.38,
+                                "y": 0.18
+                            },
+                            {
+                                "id": 3,
+                                "label": "East",
+                                "x": 0.68,
+                                "y": 0.18
+                            },
+                            {
+                                "id": 4,
+                                "label": "South",
+                                "x": 0.85,
+                                "y": 0.5
+                            },
+                            {
+                                "id": 5,
+                                "label": "West",
+                                "x": 0.68,
+                                "y": 0.82
+                            },
+                            {
+                                "id": 6,
+                                "label": "Depot",
+                                "x": 0.38,
+                                "y": 0.82
+                            }
+                        ],
+                        "edges": [
+                            {
+                                "id": 1,
+                                "from": 1,
+                                "to": 2,
+                                "weight": 3,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 2,
+                                "from": 1,
+                                "to": 6,
+                                "weight": 2,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 3,
+                                "from": 2,
+                                "to": 3,
+                                "weight": 4,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 4,
+                                "from": 2,
+                                "to": 6,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 5,
+                                "from": 3,
+                                "to": 4,
+                                "weight": 2,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 6,
+                                "from": 3,
+                                "to": 5,
+                                "weight": 5,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 7,
+                                "from": 4,
+                                "to": 5,
+                                "weight": 3,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 8,
+                                "from": 5,
+                                "to": 6,
+                                "weight": 4,
+                                "capacity": 0,
+                                "directed": false
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "actId": 4,
+            "title": "ACT 4",
+            "selectImage": "",
+            "levels": [
+                {
+                    "levelId": 1,
+                    "levelCode": "4.1",
+                    "title": "Schedule the Heist",
+                    "algorithm": "Topological Sort",
+                    "description": "Arrange the crew's dependent tasks in a valid order.",
+                    "objective": "Produce a valid topological ordering or report a directed cycle.",
+                    "briefingImage": "",
+                    "graph": {
+                        "vertexCount": 7,
+                        "edgeCount": 8,
+                        "directed": true,
+                        "vertices": [
+                            {
+                                "id": 1,
+                                "label": "Briefing",
+                                "x": 0.12,
+                                "y": 0.5
+                            },
+                            {
+                                "id": 2,
+                                "label": "Plan",
+                                "x": 0.34,
+                                "y": 0.18
+                            },
+                            {
+                                "id": 3,
+                                "label": "Gear",
+                                "x": 0.34,
+                                "y": 0.82
+                            },
+                            {
+                                "id": 4,
+                                "label": "Entry",
+                                "x": 0.58,
+                                "y": 0.18
+                            },
+                            {
+                                "id": 5,
+                                "label": "Disable",
+                                "x": 0.58,
+                                "y": 0.82
+                            },
+                            {
+                                "id": 6,
+                                "label": "Vault",
+                                "x": 0.82,
+                                "y": 0.35
+                            },
+                            {
+                                "id": 7,
+                                "label": "Escape",
+                                "x": 0.88,
+                                "y": 0.75
+                            }
+                        ],
+                        "edges": [
+                            {
+                                "id": 1,
+                                "from": 1,
+                                "to": 2,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": true
+                            },
+                            {
+                                "id": 2,
+                                "from": 1,
+                                "to": 3,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": true
+                            },
+                            {
+                                "id": 3,
+                                "from": 2,
+                                "to": 4,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": true
+                            },
+                            {
+                                "id": 4,
+                                "from": 3,
+                                "to": 5,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": true
+                            },
+                            {
+                                "id": 5,
+                                "from": 4,
+                                "to": 6,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": true
+                            },
+                            {
+                                "id": 6,
+                                "from": 5,
+                                "to": 6,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": true
+                            },
+                            {
+                                "id": 7,
+                                "from": 6,
+                                "to": 7,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": true
+                            },
+                            {
+                                "id": 8,
+                                "from": 3,
+                                "to": 4,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": true
+                            }
+                        ]
+                    }
+                },
+                {
+                    "levelId": 2,
+                    "levelCode": "4.2",
+                    "title": "Crew Assignment",
+                    "algorithm": "Bipartite BFS",
+                    "description": "Divide the crew into two compatible groups.",
+                    "objective": "Assign vertices to two groups or identify a same-group conflict.",
+                    "briefingImage": "",
+                    "graph": {
+                        "vertexCount": 6,
+                        "edgeCount": 7,
+                        "directed": false,
+                        "vertices": [
+                            {
+                                "id": 1,
+                                "label": "CrewA",
+                                "x": 0.15,
+                                "y": 0.18
+                            },
+                            {
+                                "id": 2,
+                                "label": "CrewB",
+                                "x": 0.5,
+                                "y": 0.18
+                            },
+                            {
+                                "id": 3,
+                                "label": "CrewC",
+                                "x": 0.85,
+                                "y": 0.18
+                            },
+                            {
+                                "id": 4,
+                                "label": "CrewD",
+                                "x": 0.15,
+                                "y": 0.78
+                            },
+                            {
+                                "id": 5,
+                                "label": "CrewE",
+                                "x": 0.5,
+                                "y": 0.78
+                            },
+                            {
+                                "id": 6,
+                                "label": "CrewF",
+                                "x": 0.85,
+                                "y": 0.78
+                            }
+                        ],
+                        "edges": [
+                            {
+                                "id": 1,
+                                "from": 1,
+                                "to": 4,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 2,
+                                "from": 1,
+                                "to": 5,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 3,
+                                "from": 2,
+                                "to": 4,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 4,
+                                "from": 2,
+                                "to": 6,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 5,
+                                "from": 3,
+                                "to": 5,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 6,
+                                "from": 3,
+                                "to": 6,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 7,
+                                "from": 1,
+                                "to": 6,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": false
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "actId": 5,
+            "title": "ACT 5",
+            "selectImage": "",
+            "levels": [
+                {
+                    "levelId": 1,
+                    "levelCode": "5.1",
+                    "title": "Find the Weak Point",
+                    "algorithm": "Bridges and Articulation Points",
+                    "description": "Find critical streets and intersections in the district network.",
+                    "objective": "Identify bridges and articulation points using DFS discovery and low-link values.",
+                    "briefingImage": "",
+                    "graph": {
+                        "vertexCount": 7,
+                        "edgeCount": 8,
+                        "directed": false,
+                        "vertices": [
+                            {
+                                "id": 1,
+                                "label": "Gate",
+                                "x": 0.12,
+                                "y": 0.25
+                            },
+                            {
+                                "id": 2,
+                                "label": "North",
+                                "x": 0.32,
+                                "y": 0.12
+                            },
+                            {
+                                "id": 3,
+                                "label": "Plaza",
+                                "x": 0.35,
+                                "y": 0.48
+                            },
+                            {
+                                "id": 4,
+                                "label": "Bridge",
+                                "x": 0.58,
+                                "y": 0.48
+                            },
+                            {
+                                "id": 5,
+                                "label": "Market",
+                                "x": 0.78,
+                                "y": 0.2
+                            },
+                            {
+                                "id": 6,
+                                "label": "Depot",
+                                "x": 0.82,
+                                "y": 0.72
+                            },
+                            {
+                                "id": 7,
+                                "label": "Tower",
+                                "x": 0.98,
+                                "y": 0.5
+                            }
+                        ],
+                        "edges": [
+                            {
+                                "id": 1,
+                                "from": 1,
+                                "to": 2,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 2,
+                                "from": 2,
+                                "to": 3,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 3,
+                                "from": 3,
+                                "to": 1,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 4,
+                                "from": 3,
+                                "to": 4,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 5,
+                                "from": 4,
+                                "to": 5,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 6,
+                                "from": 5,
+                                "to": 6,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 7,
+                                "from": 6,
+                                "to": 4,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": false
+                            },
+                            {
+                                "id": 8,
+                                "from": 6,
+                                "to": 7,
+                                "weight": 1,
+                                "capacity": 0,
+                                "directed": false
+                            }
+                        ]
+                    }
+                },
+                {
+                    "levelId": 2,
+                    "levelCode": "5.2",
+                    "title": "Escape Capacity",
+                    "algorithm": "Edmonds-Karp",
+                    "description": "Move the maximum possible flow through the directed escape network.",
+                    "objective": "Find augmenting paths and verify maximum-flow/minimum-cut equality.",
+                    "briefingImage": "",
+                    "graph": {
+                        "vertexCount": 6,
+                        "edgeCount": 9,
+                        "directed": true,
+                        "vertices": [
+                            {
+                                "id": 1,
+                                "label": "Source",
+                                "x": 0.12,
+                                "y": 0.5
+                            },
+                            {
+                                "id": 2,
+                                "label": "North",
+                                "x": 0.36,
+                                "y": 0.18
+                            },
+                            {
+                                "id": 3,
+                                "label": "South",
+                                "x": 0.36,
+                                "y": 0.82
+                            },
+                            {
+                                "id": 4,
+                                "label": "Junction",
+                                "x": 0.62,
+                                "y": 0.18
+                            },
+                            {
+                                "id": 5,
+                                "label": "Depot",
+                                "x": 0.62,
+                                "y": 0.82
+                            },
+                            {
+                                "id": 6,
+                                "label": "Exit",
+                                "x": 0.9,
+                                "y": 0.5
+                            }
+                        ],
+                        "edges": [
+                            {
+                                "id": 1,
+                                "from": 1,
+                                "to": 2,
+                                "weight": 8,
+                                "capacity": 8,
+                                "directed": true
+                            },
+                            {
+                                "id": 2,
+                                "from": 1,
+                                "to": 3,
+                                "weight": 7,
+                                "capacity": 7,
+                                "directed": true
+                            },
+                            {
+                                "id": 3,
+                                "from": 2,
+                                "to": 3,
+                                "weight": 2,
+                                "capacity": 2,
+                                "directed": true
+                            },
+                            {
+                                "id": 4,
+                                "from": 2,
+                                "to": 4,
+                                "weight": 5,
+                                "capacity": 5,
+                                "directed": true
+                            },
+                            {
+                                "id": 5,
+                                "from": 2,
+                                "to": 5,
+                                "weight": 3,
+                                "capacity": 3,
+                                "directed": true
+                            },
+                            {
+                                "id": 6,
+                                "from": 3,
+                                "to": 5,
+                                "weight": 4,
+                                "capacity": 4,
+                                "directed": true
+                            },
+                            {
+                                "id": 7,
+                                "from": 4,
+                                "to": 3,
+                                "weight": 3,
+                                "capacity": 3,
+                                "directed": true
+                            },
+                            {
+                                "id": 8,
+                                "from": 4,
+                                "to": 6,
+                                "weight": 8,
+                                "capacity": 8,
+                                "directed": true
+                            },
+                            {
+                                "id": 9,
+                                "from": 5,
+                                "to": 6,
+                                "weight": 6,
+                                "capacity": 6,
+                                "directed": true
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ]
+}
