@@ -1,0 +1,330 @@
+DELIVERABLE 02 
+VAULT HEIST: THE ESCAPE NETWORK 
+A focused graph-algorithms game prototype 
+for Design and Analysis of Algorithms 
+Project at a Glance 
+The thief has escaped the vault, but the city alarm has been triggered. The player must navigate a 
+network of districts connected by streets. In this project, districts are vertices and streets are edges. 
+Edge weights represent travel costs, directions represent one-way streets, and capacities represent 
+the maximum flow that a route can carry. 
+1. Project Overview 
+1.1 Purpose 
+The project turns graph algorithms into interactive missions. Instead of only watching an algorithm 
+execute, the player makes selected decisions for example, choosing the next vertex in BFS, selecting a 
+low-cost edge for Kruskal, or identifying a critical intersection. The game should make the algorithm's 
+state visible and connect each action to a DS concept. 
+1.2 Learning outcomes 
+ Compare adjacency-list, adjacency-matrix and edge-list representations. 
+ Trace BFS and DFS and explain their use in reachability, connected components and cycle 
+detection. 
+ Apply Dijkstra and Bellman–Ford while respecting their different weight assumptions. 
+ Construct minimum spanning trees using Kruskal and Prim and explain the role of Union-Find. 
+ Produce a topological ordering of a DAG and test whether an undirected graph is bipartite. 
+ Identify bridges and articulation points using DFS discovery and low-link values. 
+ Compute maximum flow in a small directed capacity network using Edmonds–Karp. 
+ Explain correctness checks and asymptotic time complexity for the implemented algorithms. 
+2. Game Design 
+2.1 Premise and gameplay loop 
+The player begins at the Vault District and attempts to reach the Airfield. Each level presents a small 
+graph, a mission objective and a relevant algorithm. The player interacts with vertices or edges, or 
+starts a guided algorithm run. The interface updates the graph and the associated state panel. A level 
+is cleared when the result meets the objective and passes validation. 
+2.2 Heat meter 
+Heat is a lightweight gameplay mechanic and does not represent algorithmic complexity. 
+For route-based missions with non-negative travel costs, traversing an edge may increase the player's 
+heat according to its travel cost. 
+Page 1 
+ 
+Page 2 
+For missions involving negative edge weights, particularly Bellman–Ford, algorithmic edge weights 
+must remain unchanged for correct algorithm execution. Gameplay heat must be calculated separately 
+using a non-negative penalty. 
+For selection-based missions, an incorrect choice may increase heat by a predefined mistake penalty. 
+Suggested route-level budget: 
+Heat Capacity = ceil(1.5 × Reference Optimal Path Cost) + 2. 
+This formula applies only to route missions with non-negative travel costs. It must not be applied to 
+MST, traversal, bipartite-checking or maximum-flow missions. 
+2.3 Scoring 
+Result Award 
+Valid optimal result with no mistakes 3 stars 
+Valid result within 1.25 × reference cost, with at most one mistake (route 
+levels only) 2 stars 
+Valid completion before the level's mistake/heat budget is exhausted 1 star 
+Invalid result or budget exhausted 0 stars; allow restart 
+ 
+For non-route levels, stars should be based on correctness and mistakes rather than comparing unlike 
+quantities such as path cost, MST weight and maximum-flow value. A simple score formula may be 
+used, but it is optional. 
+3. Campaign and Level Specifications 
+The condensed campaign contains five acts and ten missions. The missions are designed around small, 
+fixed graphs so that students can focus on algorithm correctness and meaningful interaction. 
+Level Mission Concepts Player action / success condition 
+1.1 Map the City Adjacency list, matrix 
+and edge list 
+Inspect a supplied graph; answer degree, 
+neighbour and representation questions. 
+1.2 Scout the 
+Districts 
+BFS, DFS, connected 
+components and 
+undirected cycle 
+detection. 
+Choose traversal steps, visualize the queue or 
+stack, identify connected components and detect a 
+cycle in an undirected graph. 
+2.1 Fastest 
+Escape Dijkstra 
+Select the unsettled vertex with the smallest 
+tentative distance, relax edges and reconstruct a 
+shortest path. 
+2.2 Toll Trap Bellman–Ford 
+Perform edge-relaxation passes; handle negative 
+edges and detect a source-reachable negative 
+cycle. 
+3.1 Build the 
+Tunnel Kruskal and Union-Find Process edges in nondecreasing weight order; 
+accept edges that connect different components. 
+3.2 Power the 
+District Prim Grow a minimum spanning tree from a start 
+vertex using the cheapest crossing edge. 
+ 
+Page 3 
+Level Mission Concepts Player action / success condition 
+4.1 Schedule the 
+Heist 
+Topological sort (Kahn's 
+algorithm) 
+Produce a valid order for a DAG; report that an 
+order is impossible if a directed cycle exists. 
+4.2 Crew 
+Assignment 
+Bipartite check using BFS 
+/ two-colouring 
+Assign vertices to two groups or identify a 
+conflict proving the graph is not bipartite. 
+5.1 Find the 
+Weak Point 
+Articulation points and 
+bridges 
+Identify vertices or edges whose removal 
+increases the number of connected components. 
+5.2 Escape 
+Capacity 
+Edmonds–Karp 
+maximum flow 
+Find augmenting paths in a small directed 
+capacity network and verify max-flow/min-cut 
+equality. 
+ 
+4. Technical Design and Architecture 
+4.1 Architecture  
+Keep algorithm logic independent of the graphical interface. Each algorithm should accept a graph 
+and parameters, then return either a result or a sequence of simple state updates that the interface 
+can display. The project does not need the full event-sourcing architecture described in the original 
+specification. 
+PLAYER INPUT 
+Select vertex / 
+edge 
+Run • Step • 
+Restart 
+LEVEL 
+CONTROLLER 
+Loads graph 
+Checks objective 
+GRAPH + 
+ALGORITHMS 
+Pure algorithm 
+logic 
+Returns 
+states/results 
+VISUALIZATION 
+Graph highlights 
+State panel 
+FEEDBACK 
+Validation 
+Heat • Stars • 
+Result 
+ 
+4.2 Minimum modules 
+Module Responsibility Status 
+Graph Vertices, edges, weights, directions, capacities and adjacency list. Required 
+GraphAlgorithms 
+Implement the algorithms listed in Section 5 independently of the 
+graphical user interface. Each algorithm should return its result and 
+relevant execution states to the visualization module. 
+Required 
+LevelManager Load the ten predefined graphs, instructions and reference 
+outcomes. Required 
+Renderer Draw vertices, edges, labels and current algorithm highlights. Required 
+StatePanel Show the relevant queue, stack, distance table, selected edges or 
+flow values. Required 
+ScoreManager Track heat/mistakes, completion and stars. Required 
+Validator 
+Independently validate algorithm results using predefined expected 
+outputs and correctness invariants. Validation must be performed 
+separately from the graphical user interface. 
+Required 
+ 
+Page 4 
+Module Responsibility Status 
+Animation 
+Controller Step through algorithm states; a simple update loop is sufficient. Simplified 
+ 
+4.3 Suggested graph model 
+Vertex = { id, label, x, y } 
+Edge   = { id, from, to, weight, capacity, directed } 
+Graph  = { vertices[], edges[], adjacencyList[] } 
+Use stable integer IDs. For undirected graphs, ensure the adjacency representation makes both 
+directions available to traversal algorithms. For directed graphs, preserve edge direction. Capacity is 
+used only in the maximum-flow mission; weight is used in weighted path and spanning-tree missions. 
+5. Required Algorithms and Complexity 
+Algorithm Problem solved / key condition Expected time 
+BFS Traversal by layers; shortest path in an unweighted graph. O(V + E) 
+DFS Depth-first traversal; supports components and cycle detection. O(V + E) 
+Dijkstra (binary 
+heap) 
+Single-source shortest paths; all edge weights must be non
+negative. 
+O((V + E) log 
+V) 
+Bellman–Ford Single-source shortest paths with negative edges; detects 
+reachable negative cycles. O(VE) 
+Kruskal + Union-Find Minimum spanning tree of a connected, undirected weighted 
+graph. O(E log E) 
+Prim (binary heap) Minimum spanning tree of a connected, undirected weighted 
+graph. O(E log V) 
+Kahn topological 
+sort 
+Ordering of a directed acyclic graph; detects a directed cycle if 
+not all vertices are output. O(V + E) 
+Bipartite BFS Two-colouring of an undirected graph; a conflict indicates non
+bipartiteness. O(V + E) 
+Bridges / 
+articulation points 
+Critical edges and vertices in an undirected graph using DFS 
+low-link values. O(V + E) 
+Edmonds–Karp Maximum flow in a directed capacity network using BFS 
+augmenting paths. O(VE²) 
+ 
+For Prim and Kruskal: If the graph is disconnected, the algorithms should either report that a spanning tree 
+does not exist or produce a minimum spanning forest, depending on the implementation. 
+5.1 Important correctness conditions 
+ BFS gives a minimum-edge-count path only when edges are treated as unweighted (or all have 
+equal cost). 
+ Dijkstra must not be used when a graph contains negative-weight edges. 
+ Bellman–Ford detects a negative cycle only if that cycle is reachable from the selected source. 
+ A minimum spanning tree is defined for a connected, undirected, weighted graph. If the graph is 
+disconnected, the corresponding result is a minimum spanning forest. 
+ Kruskal sorts edges by nondecreasing weight and uses Union-Find to avoid adding an edge that 
+closes a cycle. 
+ Topological sorting applies to directed acyclic graphs, not arbitrary directed graphs. 
+ The standard bridge and articulation-point rules in this project are for undirected graphs. 
+ Edmonds–Karp uses residual capacities; reverse residual edges are essential. The maximum-flow 
+value should equal the capacity of a corresponding minimum cut. 
+5.2 Complexity notation 
+V denotes the number of vertices and E the number of edges. The listed bounds assume adjacency
+list-based representations and the stated priority-queue implementation. Students should state the 
+assumptions used when reporting complexity. 
+6. Interface and Interaction Requirements 
+6.1 Required screens 
+Screen 
+Main menu 
+Minimum contents 
+Campaign map 
+Start campaign, instructions and exit. 
+Five acts and ten level entries; show completion status. 
+Level screen 
+Mission text, graph canvas, heat/mistake indicator, algorithm controls and state 
+panel. 
+Result view 
+Success/failure, stars, reference answer and a short explanation. 
+The interface must display the relevant algorithm state, not just the final answer. 
+6.2 Required controls 
+ Run: execute the algorithm to completion. 
+ Step: show the next meaningful algorithm state or player decision. 
+ Restart: restore the initial level state. 
+ Vertex/edge selection: allow the interaction required by the current mission. 
+ A simple hint or explanation may be included, but is not mandatory. 
+6.3 Visual conventions 
+State 
+Unvisited / unused 
+Suggested visual treatment 
+Current vertex or edge 
+Frontier / candidate 
+Neutral grey 
+Gold highlight 
+Visited / processed 
+Blue highlight 
+Muted teal or blue 
+Accepted final path / MST 
+edge 
+Green plus a label or symbol 
+Rejected / invalid choice 
+Red plus a label or symbol 
+Page 5 
+Do not rely on colour alone: use a second cue such as an outline, icon, label or line style. Use fixed 
+coordinates for the ten campaign graphs. Zoom, pan, drag-to-create edges and force-directed layouts 
+are not required. 
+7. Testing and Validation 
+Test each algorithm independently before connecting it to the GUI. Use small hand-worked graphs 
+with known answers. A small randomized test set is useful, but it does not replace carefully selected 
+edge cases. 
+Algorithm / feature 
+BFS / DFS 
+Minimum test cases 
+Connected graph, disconnected graph, single vertex; verify reachable vertices 
+and valid traversal. 
+Components / cycle 
+detection 
+Multiple components; tree with no cycle; graph containing a cycle. 
+Dijkstra 
+Multiple candidate paths, unreachable vertex, zero-weight edge; reject 
+negative weights. 
+Bellman–Ford 
+MST 
+Negative edge without negative cycle; source-reachable negative cycle; 
+unreachable negative cycle. 
+Connected graph, equal-weight edges; verify V−1 edges, connectivity and 
+acyclicity. 
+Topological sort 
+DAG with multiple valid orders; directed graph with a cycle. 
+Bipartite check 
+Bridges / articulation 
+Tree or even cycle; odd cycle. 
+Path graph, simple cycle and graph with no cut vertex. 
+Maximum flow 
+Small network with multiple augmenting paths; verify capacity constraints and 
+min-cut equality. 
+7.1 Required validation checks 
+ Traversal: every reachable vertex is visited at most once; reported parent links correspond to real 
+edges. 
+ Shortest path: the reconstructed route is valid and its total weight equals the reported distance. 
+ MST: for a connected graph, the result contains V−1 edges, is connected and acyclic; compare 
+Kruskal and Prim total weights. 
+ Topological order: for every directed edge (u, v), u appears before v. 
+ Bipartite: no edge connects two vertices assigned the same colour. 
+ Bridges/articulation: verify candidates on small graphs by removing the edge or vertex and 
+recounting components. 
+ Maximum flow: capacity constraints and flow conservation hold; flow value equals the capacity of 
+the reported minimum cut. 
+7.2 Algorithm Execution Evidence 
+For every implemented algorithm, students must demonstrate at least one complete execution 
+showing: 
+1. Initial graph and input parameters. 
+Page 6 
+2. Intermediate algorithm states. 
+3. Final algorithm output. 
+4. Correctness verification. 
+The demonstration must establish that the algorithm is actually executing and updating its state 
+rather than simply displaying a predefined answer. 
+Students may provide screenshots or execution records in their project report. 
+8. Submission Requirements 
+1. Source code and a README containing setup instructions, run instructions, controls and project 
+structure. 
+2. A playable campaign with ten missions across five acts, using predefined graphs. 
+3. Working implementations of all required algorithms, with visible state information for the relevant 
+missions. 
+4. A test checklist or test report showing test inputs, expected outputs and actual outputs. 
+5. A concise 4–6 page report covering architecture, graph representation, algorithm approach, 
+complexity, testing and limitations. 
+Page 7 
