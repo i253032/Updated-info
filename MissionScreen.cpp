@@ -1,6 +1,7 @@
 #include "MissionScreen.h"
 #include "Graph.h"
 #include "Act2Rules.h"
+#include "Act3Rules.h"
 #include "Theme.h"
 #include <cmath>
 #include <cstdio>
@@ -444,6 +445,10 @@ MissionScreen::MissionScreen()
     act2PathVerified = false;
     act2PlayerPathLen = 0;
     act2GuardNotice[0] = '\0';
+    hoveredAct3Btn = -1;
+    act3BtnHover[0] = act3BtnHover[1] = 0.0f;
+    act3HintActive = false;
+    act3Notice[0] = '\0';
     elapsed = missionRunSeconds = introFade = timelineProgress = resultModalAnim = 0.0f;
     stageFade = 1.0f;
 
@@ -463,7 +468,7 @@ MissionScreen::MissionScreen()
 void MissionScreen::applyActLayout()
 {
     statusBar = Rectangle{ 28.0f, 100.0f, 1224.0f, 30.0f };
-    if (act == 2)
+    if (act == 2 || act == 3)
     {
         graphArea = Rectangle{ 28.0f, 136.0f, 850.0f, 464.0f };
         rightPanel = Rectangle{ 895.0f, 136.0f, 357.0f, 464.0f };
@@ -625,6 +630,169 @@ bool MissionScreen::isAct2BudgetExhausted() const
     return level == 1 ? (routeReady && routeMission.isFailed()) : (tollReady && tollMission.isFailed());
 }
 
+// --- Act 3 (Kruskal / Prim): fully player-driven, zero automation ---------
+
+bool MissionScreen::act3LevelReady() const
+{
+    if (act != 3) return false;
+    return (level == 1) ? kruskalReady : primReady;
+}
+
+bool MissionScreen::act3LevelDone() const
+{
+    if (!act3LevelReady()) return false;
+    return (level == 1) ? kruskalMission.done() : primMission.done();
+}
+
+bool MissionScreen::act3LevelFailed() const
+{
+    if (!act3LevelReady()) return false;
+    return (level == 1) ? kruskalMission.isFailed() : primMission.isFailed();
+}
+
+bool MissionScreen::isAct3DecideActive() const
+{
+    // Only Kruskal (3.1) has an accept/reject decision step.
+    return act == 3 && level == 1 && kruskalReady &&
+        kruskalMission.currentPhase() == Level3_1::PHASE_DECIDE;
+}
+
+bool MissionScreen::isAct3QuestionActive() const
+{
+    if (act != 3 || !act3LevelReady()) return false;
+    if (level == 1) return kruskalMission.currentPhase() == Level3_1::PHASE_VERIFY_QA;
+    return primMission.currentPhase() == Level3_2::PHASE_VERIFY_QA;
+}
+
+bool MissionScreen::isAct3ResultActive() const
+{
+    return act == 3 && (act3LevelDone() || act3LevelFailed());
+}
+
+// Click a graph edge: routed straight to the mission engine's own clickEdge().
+// The engine owns every rule (minimum-weight check, crossing check, cycle
+// check); the screen only reports what happened.
+void MissionScreen::handleAct3EdgeClick(int edgeIndex)
+{
+    LevelData* data = getCurrentLevel();
+    if (data == 0 || !act3LevelReady() || act3LevelDone() || act3LevelFailed()) return;
+    if (edgeIndex < 0 || edgeIndex >= data->graph.edgeCount) return;
+
+    act3HintActive = false;
+    act3Notice[0] = '\0';
+    int edgeId = data->graph.edges[edgeIndex].id;
+
+    if (level == 1) kruskalMission.clickEdge(edgeId);
+    else primMission.clickEdge(edgeId);
+
+    lastFeedbackIsError = (level == 1) ? kruskalMission.lastActionWasMistake() : primMission.lastActionWasMistake();
+}
+
+// ACCEPT / REJECT during Kruskal's PHASE_DECIDE. Never auto-chosen.
+void MissionScreen::handleAct3Decide(bool acceptChoice)
+{
+    if (!isAct3DecideActive()) return;
+    act3Notice[0] = '\0';
+    kruskalMission.decide(acceptChoice);
+    lastFeedbackIsError = kruskalMission.lastActionWasMistake();
+}
+
+// YES / NO on a post-MST verification question. Never auto-answered.
+void MissionScreen::handleAct3Answer(bool yes)
+{
+    if (!isAct3QuestionActive()) return;
+    act3Notice[0] = '\0';
+    if (level == 1) kruskalMission.answerQuestion(yes);
+    else primMission.answerQuestion(yes);
+    lastFeedbackIsError = (level == 1) ? kruskalMission.lastActionWasMistake() : primMission.lastActionWasMistake();
+}
+
+// Shared slot for ACCEPT/REJECT (Kruskal decide) or YES/NO (verify Q&A).
+Rectangle MissionScreen::act3DecisionButtonRect(int index) const
+{
+    float gap = 10.0f;
+    float w = (rightPanel.width - 32.0f - gap) / 2.0f;
+    float by = rightPanel.y + 234.0f;
+    return Rectangle{ rightPanel.x + 16.0f + (float)index * (w + gap), by, w, 36.0f };
+}
+
+int MissionScreen::findAct3DecisionButtonAt(Vector2 mouse) const
+{
+    if (!isAct3DecideActive() && !isAct3QuestionActive()) return -1;
+    for (int i = 0; i < 2; i++)
+        if (CheckCollisionPointRec(mouse, act3DecisionButtonRect(i))) return i;
+    return -1;
+}
+
+// High-contrast decision/question box: ACCEPT/REJECT for Kruskal's cycle
+// check, or YES/NO for a post-MST verification question. Dual visual cue:
+// color AND an explicit text tag, never color alone.
+void MissionScreen::drawAct3DecisionBox() const
+{
+    bool deciding = isAct3DecideActive();
+    bool questioning = isAct3QuestionActive();
+    if (!deciding && !questioning) return;
+
+    float x = rightPanel.x + 16.0f;
+    float w = rightPanel.width - 32.0f;
+    float y = rightPanel.y + 182.0f;
+    Rectangle box = Rectangle{ x, y, w, 110.0f };
+
+    float pulse = 0.5f + 0.5f * sinf(Clock() * 3.0f);
+    MissionUi::hexFill(box, 8.0f, Theme::mix(NIndigo(), NGold(), 0.22f + 0.08f * pulse));
+    MissionUi::hexOutline(box, 8.0f, 2.0f, NGold());
+
+    if (deciding)
+    {
+        Edge cand;
+        kruskalMission.candidateEdge(cand);
+        int ru = -1, rv = -1;
+        kruskalMission.findRoots(cand.getFrom(), cand.getTo(), ru, rv);
+        char line[96];
+        snprintf(line, sizeof(line), "[CHECK] e%d: v%d -> v%d (w=%d)", cand.getId(), cand.getFrom(), cand.getTo(), cand.getWeight());
+        DrawClippedText(fontManager, line, (int)x + 10, (int)y + 8, (int)w - 20, 13, WHITE);
+        char rootLine[96];
+        snprintf(rootLine, sizeof(rootLine), "find(v%d)=v%d  find(v%d)=v%d  -> %s", cand.getFrom(), ru, cand.getTo(), rv,
+            (ru == rv) ? "SAME [CYCLE]" : "DIFFERENT [MST]");
+        DrawClippedText(fontManager, rootLine, (int)x + 10, (int)y + 28, (int)w - 20, 12, (ru == rv) ? NCyan() : NLime());
+
+        const char* labels[2] = { "ACCEPT", "REJECT" };
+        for (int i = 0; i < 2; i++)
+        {
+            Rectangle r = act3DecisionButtonRect(i);
+            float hover = act3BtnHover[i];
+            Color base = Theme::mix(NIndigo(), (i == 0) ? NLime() : NCyan(), 0.26f);
+            MissionUi::hexFill(r, 6.0f, Theme::mix(base, NCyan(), hover * 0.2f));
+            MissionUi::hexOutline(r, 6.0f, 1.6f, Theme::mix((i == 0) ? NLime() : NCyan(), WHITE, hover * 0.6f));
+            int tw = MeasureSpaced(fontManager, labels[i], 13, 2);
+            DrawSpaced(fontManager, labels[i], (int)(r.x + (r.width - (float)tw) * 0.5f), (int)(r.y + 10.0f), 13, 2, WHITE);
+        }
+        DrawClippedText(fontManager, "Keys: A / Y = Accept   R / N = Reject", (int)x + 10, (int)y + 94, (int)w - 20, 10, NMuted());
+    }
+    else
+    {
+        const char* qText = (level == 1) ? kruskalMission.questionText().c_str() : primMission.questionText().c_str();
+        int qNum = (level == 1) ? kruskalMission.questionNumber() : primMission.questionNumber();
+        char qLabel[24];
+        snprintf(qLabel, sizeof(qLabel), "[CHECK] QUESTION %d / 2", qNum);
+        DrawClippedText(fontManager, qLabel, (int)x + 10, (int)y + 6, (int)w - 20, 11, NGold());
+        DrawWrappedText(fontManager, qText, (int)x + 10, (int)y + 22, (int)w - 20, 15, 13, WHITE, 3);
+
+        const char* labels[2] = { "YES", "NO" };
+        for (int i = 0; i < 2; i++)
+        {
+            Rectangle r = act3DecisionButtonRect(i);
+            float hover = act3BtnHover[i];
+            Color base = Theme::mix(NIndigo(), (i == 0) ? NLime() : NCyan(), 0.26f);
+            MissionUi::hexFill(r, 6.0f, Theme::mix(base, NCyan(), hover * 0.2f));
+            MissionUi::hexOutline(r, 6.0f, 1.6f, Theme::mix((i == 0) ? NLime() : NCyan(), WHITE, hover * 0.6f));
+            int tw = MeasureSpaced(fontManager, labels[i], 13, 2);
+            DrawSpaced(fontManager, labels[i], (int)(r.x + (r.width - (float)tw) * 0.5f), (int)(r.y + 10.0f), 13, 2, WHITE);
+        }
+        DrawClippedText(fontManager, "Keys: Y = Yes   N = No", (int)x + 10, (int)y + 94, (int)w - 20, 10, NMuted());
+    }
+}
+
 void MissionScreen::open(int actNumber, int levelNumber, LevelManager* manager)
 {
     act = actNumber;
@@ -651,6 +819,10 @@ void MissionScreen::resetMissionState()
     act2PathVerified = false;
     act2PlayerPathLen = 0;
     act2GuardNotice[0] = '\0';
+    hoveredAct3Btn = -1;
+    act3BtnHover[0] = act3BtnHover[1] = 0.0f;
+    act3HintActive = false;
+    act3Notice[0] = '\0';
     elapsed = missionRunSeconds = introFade = timelineProgress = resultModalAnim = 0.0f;
     stageFade = 1.0f;
     repMission.reset();
@@ -765,6 +937,14 @@ Vector2 MissionScreen::resultStarCenter(int index) const
 
 bool MissionScreen::buttonEnabled(int index) const
 {
+    // Act 3: zero automation. RUN is permanently disabled (shown as MANUAL);
+    // STEP only highlights a hint and never selects/solves anything.
+    if (act == 3)
+    {
+        if (index == BUTTON_RUN) return false;
+        if (index == BUTTON_RESTART) return true;
+        return act3LevelReady() && !act3LevelDone() && !act3LevelFailed();
+    }
     if (index == BUTTON_RUN && isLevelCompleted() && act != 2) return true;
     if (index == BUTTON_RESTART) return true;
     if (act == 1 && level == 1) return true;
@@ -778,8 +958,6 @@ bool MissionScreen::buttonEnabled(int index) const
             return isAct2Stepping() && tollMission.currentPhase() == TollTrapMission::PHASE_RELAX_PASSES;
         return isAct2Stepping();
     }
-    if (act == 3 && level == 1) return kruskalReady && !kruskalMission.done();
-    if (act == 3 && level == 2) return primReady && !primMission.done();
     if (act == 4 && level == 1) return topologicalReady && !topologicalMission.done();
     if (act == 4 && level == 2) return bipartiteReady && !bipartiteMission.done();
     if (act == 5 && level == 1) return weakPointReady && !weakPointMission.done();
@@ -992,6 +1170,34 @@ void MissionScreen::drawHeader() const
 
 void MissionScreen::drawTopStatusBar() const
 {
+    if (act == 3)
+    {
+        if (!act3LevelReady()) return;
+        string rawMsg = (level == 1) ? kruskalMission.status() : primMission.status();
+        bool isMistake = (level == 1) ? kruskalMission.lastActionWasMistake() : primMission.lastActionWasMistake();
+        bool questioning = isAct3QuestionActive();
+        bool deciding = isAct3DecideActive();
+
+        const char* tagText = isMistake ? "WARNING" : (deciding ? "DECIDE" : (questioning ? "VERIFY" : "STATUS"));
+        Color rimCol = isMistake ? NCyan() : (deciding || questioning ? NGold() : Theme::withAlpha(NCyan(), 0.65f));
+        Color fillCol = isMistake ? Theme::withAlpha(NCyan(), 0.24f) : Theme::mix(NIndigo(), NBg(), 0.45f);
+        Color tagCol = isMistake ? NCyan() : (deciding || questioning ? NGold() : NLime());
+
+        MissionUi::hexFill(statusBar, 6.0f, fillCol);
+        MissionUi::hexOutline(statusBar, 6.0f, 1.5f, rimCol);
+
+        int tagW = MeasureSpaced(fontManager, tagText, 11, 2);
+        Rectangle badge = Rectangle{ statusBar.x + 8.0f, statusBar.y + 5.0f, (float)tagW + 16.0f, 20.0f };
+        MissionUi::hexFill(badge, 4.0f, Theme::withAlpha(tagCol, 0.22f));
+        MissionUi::hexOutline(badge, 4.0f, 1.0f, tagCol);
+        DrawSpaced(fontManager, tagText, (int)badge.x + 8, (int)badge.y + 4, 11, 2, WHITE);
+
+        int msgX = (int)(badge.x + badge.width + 12.0f);
+        int msgMaxW = (int)(statusBar.x + statusBar.width - 14.0f) - msgX;
+        DrawClippedText(fontManager, rawMsg.c_str(), msgX, (int)statusBar.y + 8, msgMaxW, 13, isMistake ? NCyanSoft() : WHITE);
+        return;
+    }
+
     if (act != 2) return;
 
     string rawMsg = (act2GuardNotice[0] != '\0')
@@ -1489,8 +1695,9 @@ void MissionScreen::drawGraph() const
 
 void MissionScreen::drawButton(int index, const char* label) const
 {
-    if (index == BUTTON_RUN && isLevelCompleted() && act != 2) label = "NEXT";
-    if (index == BUTTON_RUN && act == 2 && autoSimulating) label = "PAUSE";
+    if (index == BUTTON_RUN && act == 3) label = "MANUAL";
+    else if (index == BUTTON_RUN && isLevelCompleted() && act != 2) label = "NEXT";
+    else if (index == BUTTON_RUN && act == 2 && autoSimulating) label = "PAUSE";
     Rectangle rect = buttonRect(index);
     bool enabled = buttonEnabled(index);
     float hover = enabled ? buttonHover[index] : 0.0f;
@@ -1833,6 +2040,128 @@ void MissionScreen::drawBellmanFordPanel(const LevelData* data) const
     drawCycleAnswerButtons();
 }
 
+// Kruskal + Union-Find state panel for Level 3.1 ("Build the Tunnel").
+void MissionScreen::drawKruskalPanel(const LevelData* data) const
+{
+    float x = rightPanel.x + 16.0f;
+    float w = rightPanel.width - 32.0f;
+    float y = rightPanel.y + 50.0f;
+
+    DrawHeading(fontManager, "KRUSKAL STATE", x, y, w);
+    y += 22.0f;
+
+    if (!kruskalReady)
+    {
+        DrawClippedText(fontManager, "Graph is not connected: no spanning tree exists.", (int)x, (int)y, (int)w, 12, NCyan());
+        return;
+    }
+
+    char line1[96];
+    snprintf(line1, sizeof(line1), "EDGES: %d / %d   COMPONENTS: %d   STEPS: %d",
+        kruskalMission.acceptedLen(), kruskalMission.targetEdges(), kruskalMission.components(), kruskalMission.steps());
+    DrawClippedText(fontManager, line1, (int)x, (int)y, (int)w, 12, NCyanSoft());
+    y += 16.0f;
+
+    char line2[96];
+    snprintf(line2, sizeof(line2), "MST WEIGHT: %d   MISTAKES: %d / %d   HEAT: %d / %d",
+        kruskalMission.totalWeight(), kruskalMission.mistakes(), Act3Rules::MAX_ACT3_MISTAKES,
+        kruskalMission.heat(), Act3Rules::HEAT_BUDGET);
+    Color line2Col = (kruskalMission.mistakes() > 0) ? NAlert() : NLime();
+    DrawClippedText(fontManager, line2, (int)x, (int)y, (int)w, 12, line2Col);
+    y += 18.0f;
+
+    if (!isAct3DecideActive() && !isAct3QuestionActive())
+    {
+        DrawClippedText(fontManager, kruskalMission.status().c_str(), (int)x, (int)y, (int)w, 12,
+            kruskalMission.lastActionWasMistake() ? NCyanSoft() : WHITE);
+        y += 18.0f;
+
+        if (act3HintActive)
+        {
+            DrawClippedText(fontManager, kruskalMission.hintText().c_str(), (int)x, (int)y, (int)w, 11, NGold());
+        }
+    }
+
+    drawAct3DecisionBox();
+
+    // Component legend: pairs color with a plain-text [Cn] tag so the state
+    // never relies on color alone.
+    float legendY = rightPanel.y + 300.0f;
+    int labelByIndex[MAX_VISIBLE_VERTICES];
+    int rootIdByIndex[MAX_VISIBLE_VERTICES];
+    int vCount = (data != 0) ? data->graph.vertexCount : 0;
+    kruskalMission.snapshotComponents(labelByIndex, rootIdByIndex, MAX_VISIBLE_VERTICES);
+    char legend[120] = { 0 };
+    int lp = 0;
+    for (int i = 0; i < vCount && i < MAX_VISIBLE_VERTICES && lp < 112; i++)
+    {
+        lp += snprintf(legend + lp, sizeof(legend) - (size_t)lp, "v%d=C%d ", data->graph.vertices[i].id, labelByIndex[i]);
+    }
+    DrawClippedText(fontManager, legend, (int)x, (int)legendY, (int)w, 10, NMuted());
+}
+
+// Prim + binary Min-Heap state panel for Level 3.2 ("Power the District").
+void MissionScreen::drawPrimPanel(const LevelData* data) const
+{
+    float x = rightPanel.x + 16.0f;
+    float w = rightPanel.width - 32.0f;
+    float y = rightPanel.y + 50.0f;
+
+    DrawHeading(fontManager, "PRIM STATE", x, y, w);
+    y += 22.0f;
+
+    if (!primReady)
+    {
+        DrawClippedText(fontManager, "Graph is not connected: no spanning tree exists.", (int)x, (int)y, (int)w, 12, NCyan());
+        return;
+    }
+
+    char line1[96];
+    snprintf(line1, sizeof(line1), "VISITED: %d / %d   EDGES: %d / %d   STEPS: %d",
+        primMission.visitedLen(), data != 0 ? data->graph.vertexCount : 0,
+        primMission.acceptedLen(), primMission.targetEdges(), primMission.steps());
+    DrawClippedText(fontManager, line1, (int)x, (int)y, (int)w, 12, NCyanSoft());
+    y += 16.0f;
+
+    char line2[96];
+    snprintf(line2, sizeof(line2), "MST WEIGHT: %d   MISTAKES: %d / %d   HEAT: %d / %d",
+        primMission.totalWeight(), primMission.mistakes(), Act3Rules::MAX_ACT3_MISTAKES,
+        primMission.heat(), Act3Rules::HEAT_BUDGET);
+    Color line2Col = (primMission.mistakes() > 0) ? NAlert() : NLime();
+    DrawClippedText(fontManager, line2, (int)x, (int)y, (int)w, 12, line2Col);
+    y += 18.0f;
+
+    if (!isAct3QuestionActive())
+    {
+        DrawClippedText(fontManager, primMission.status().c_str(), (int)x, (int)y, (int)w, 12,
+            primMission.lastActionWasMistake() ? NCyanSoft() : WHITE);
+        y += 18.0f;
+
+        if (act3HintActive)
+        {
+            DrawClippedText(fontManager, primMission.hintText().c_str(), (int)x, (int)y, (int)w, 11, NGold());
+        }
+    }
+
+    drawAct3DecisionBox();
+
+    // Crossing-edge MinHeap snapshot (array order) - [CROSS] tagged.
+    float heapY = rightPanel.y + 300.0f;
+    char heapLine[140] = { 0 };
+    int hp = snprintf(heapLine, sizeof(heapLine), "HEAP: ");
+    int hc = primMission.heapCount();
+    for (int i = 0; i < hc && i < 6 && hp < 130; i++)
+    {
+        Edge he;
+        if (primMission.heapAt(i, he))
+        {
+            hp += snprintf(heapLine + hp, sizeof(heapLine) - (size_t)hp, "e%d(%d) ", he.getId(), he.getWeight());
+        }
+    }
+    if (hc == 0) snprintf(heapLine + hp, sizeof(heapLine) - (size_t)hp, "empty");
+    DrawClippedText(fontManager, heapLine, (int)x, (int)heapY, (int)w, 10, NMuted());
+}
+
 void MissionScreen::drawCycleAnswerButtons() const
 {
     float x = rightPanel.x + 16.0f;
@@ -1889,6 +2218,16 @@ void MissionScreen::drawRightPanel() const
         drawBellmanFordPanel(data);
         drawButton(BUTTON_RUN, "RUN");
     }
+    else if (act == 3 && level == 1)
+    {
+        drawKruskalPanel(data);
+        drawButton(BUTTON_RUN, "MANUAL");
+    }
+    else if (act == 3 && level == 2)
+    {
+        drawPrimPanel(data);
+        drawButton(BUTTON_RUN, "MANUAL");
+    }
     else
     {
         DrawHeading(fontManager, "MISSION OBJECTIVE", rightPanel.x + 22.0f, rightPanel.y + 60.0f, rightPanel.width - 44.0f);
@@ -1931,6 +2270,22 @@ void MissionScreen::drawTimeline() const
         else if (tollMission.steps() > 0) activeStep = 1;
         else activeStep = 0;
     }
+    else if (act == 3 && level == 1 && kruskalReady)
+    {
+        if (isMissionPassed() || isMissionFailed()) activeStep = 4;
+        else if (kruskalMission.currentPhase() == Level3_1::PHASE_VERIFY_QA) activeStep = 3;
+        else if (kruskalMission.currentPhase() == Level3_1::PHASE_DECIDE) activeStep = 2;
+        else if (kruskalMission.steps() > 0) activeStep = 1;
+        else activeStep = 0;
+    }
+    else if (act == 3 && level == 2 && primReady)
+    {
+        if (isMissionPassed() || isMissionFailed()) activeStep = 4;
+        else if (primMission.currentPhase() == Level3_2::PHASE_VERIFY_QA) activeStep = 3;
+        else if (primMission.visitedLen() * 2 >= primMission.targetEdges() + 1) activeStep = 2;
+        else if (primMission.steps() > 0) activeStep = 1;
+        else activeStep = 0;
+    }
 
     float pad = 42.0f;
     float slotW = (timelineArea.width - pad * 2.0f) / 5.0f;
@@ -1947,6 +2302,16 @@ void MissionScreen::drawTimeline() const
         if (act == 1 && level == 1) label = repMission.getTimelineLabel(i);
         else if (act == 1 && level == 2) label = scoutMission.getTimelineLabel(i);
         else if (act == 2) label = Act2StageLabel(level, i);
+        else if (act == 3 && level == 1)
+        {
+            const char* names[5] = { "1. SORT EDGES", "2. SELECT EDGE", "3. UNION-FIND", "4. VERIFY Q&A", "5. COMPLETE" };
+            label = names[i];
+        }
+        else if (act == 3 && level == 2)
+        {
+            const char* names[5] = { "1. INIT START", "2. SELECT CROSS", "3. GROW TREE", "4. VERIFY Q&A", "5. COMPLETE" };
+            label = names[i];
+        }
 
         int lw = MeasureLevelText(fontManager, label, 13);
         DrawLevelText(fontManager, label, (int)(slot.x + (slot.width - (float)lw) * 0.5f), (int)(slot.y + 14.0f), 13,
@@ -2493,8 +2858,8 @@ bool MissionScreen::isMissionPassed() const
         return routeReady && routeMission.isPassed();
     }
     if (act == 2 && level == 2) return tollReady && tollMission.isPassed();
-    if (act == 3 && level == 1) return kruskalReady && kruskalMission.done();
-    if (act == 3 && level == 2) return primReady && primMission.done();
+    if (act == 3 && level == 1) return kruskalReady && kruskalMission.isPassed();
+    if (act == 3 && level == 2) return primReady && primMission.isPassed();
     if (act == 4 && level == 1) return topologicalReady && topologicalMission.done();
     if (act == 4 && level == 2) return bipartiteReady && bipartiteMission.done();
     if (act == 5 && level == 1) return weakPointReady && weakPointMission.done();
@@ -2505,6 +2870,7 @@ bool MissionScreen::isMissionPassed() const
 bool MissionScreen::isMissionFailed() const
 {
     if (act == 2) return isAct2BudgetExhausted();
+    if (act == 3) return act3LevelFailed();
     return false;
 }
 
@@ -2514,6 +2880,7 @@ int MissionScreen::getEarnedStars() const
     if (act == 1 && level == 1) return repMission.getStars();
     if (act == 1 && level == 2) return scoutMission.getStars();
     if (act == 2) return level == 1 ? routeMission.stars() : tollMission.stars();
+    if (act == 3) return level == 1 ? kruskalMission.stars() : primMission.stars();
     return 3;
 }
 
